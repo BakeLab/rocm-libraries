@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   setup:
-    uses: ROCm/TheRock/.github/workflows/setup_multi_arch.yml@release/therock-10.1
+    uses: ROCm/TheRock/.github/workflows/setup_multi_arch.yml@release/therock-10.2
     with:
       windows_amdgpu_families: 'none'
       build_variant: "asan"
@@ -37,10 +37,17 @@ jobs:
       build_python_packages: false
       build_pytorch: false
       build_jax: false
-      stage_reuse_mode: off
       repository: ROCm/TheRock
-      ref: release/therock-10.1
-      external_repo: '{"repository":"${{ github.repository }}","ref":"${{ github.sha }}"}'
+      ref: release/therock-10.2
+      # event_name tells TheRock this is a schedule/workflow_dispatch run with no
+      # meaningful diff, so it always runs CI. Without it, TheRock falls back to
+      # `git diff HEAD^` against a depth-1 checkout, which fails.
+      external_repo: >-
+        {
+          "repository": "${{ github.repository }}",
+          "ref": "${{ github.sha }}",
+          "event_name": "${{ github.event_name }}"
+        }
 
   log_therock_ref:
     name: Locked TheRock ref
@@ -66,7 +73,7 @@ jobs:
         needs.setup.outputs.linux_build_config != '' &&
         needs.setup.outputs.enable_build_jobs == 'true'
       }}
-    uses: ROCm/TheRock/.github/workflows/multi_arch_ci_linux.yml@release/therock-10.1
+    uses: ROCm/TheRock/.github/workflows/multi_arch_ci_linux.yml@release/therock-10.2
     secrets: inherit
     with:
       build_config: ${{ needs.setup.outputs.linux_build_config }}
@@ -77,13 +84,13 @@ jobs:
       test_type: ${{ needs.setup.outputs.test_type }}
       external_repo_config: ${{ needs.setup.outputs.external_repo_config }}
       repository: ROCm/TheRock
-      ref: release/therock-10.1
+      ref: release/therock-10.2
     permissions:
       contents: read
       id-token: write
 
-  multi_arch_ci_summary:
-    name: Multi-Arch CI Summary
+  multi_arch_ci_asan_nightly_summary:
+    name: Multi-Arch CI ASAN Nightly Summary
     if: always()
     needs:
       - setup
@@ -94,7 +101,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           repository: "ROCm/TheRock"
-          ref: release/therock-10.1
+          ref: release/therock-10.2
           sparse-checkout: build_tools/github_actions
           sparse-checkout-cone-mode: true
 

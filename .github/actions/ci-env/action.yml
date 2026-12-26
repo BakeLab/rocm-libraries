@@ -4,13 +4,13 @@ description: "Single source of truth for shared CI constants (TheRock ref, Docke
 outputs:
   therock-ref:
     description: "TheRock commit hash to use"
-    value: "release/therock-10.1"
+    value: "release/therock-10.2"
   kpack-ref:
     description: "rocm-systems commit whose shared/kpack provides the rocm_kpack packing tooling"
     # Copied into dnn-providers/hip-kernel-provider/cmake/KpackPython.cmake and
     # projects/hipdnn/dockerfiles/Dockerfile.ubuntu24, neither of which can read
     # this action. The kpack-pin-sync pre-commit hook holds them equal.
-    value: "release/therock-10.1"
+    value: "release/therock-10.2"
   baseline-run-id:
     description: "TheRock workflow run ID for prebuilt stage artifacts"
     value: ""
